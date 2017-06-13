@@ -56,38 +56,38 @@ namespace UnityStandardAssets.Vehicles.Car
         public float AccelInput { get; private set; }
 
         // Use this for initialization
-      **  private void Start()**
-        **{**
-            **m_WheelMeshLocalRotations = new Quaternion[4];**
-            **for (int i = 0; i < 4; i++)**
-            **{**
-                **m_WheelMeshLocalRotations[i] = m_WheelMeshes[i].transform.localRotation;**
-            **}**
-            **m_WheelColliders[0].attachedRigidbody.centerOfMass = m_CentreOfMassOffset;**
+        private void Start()
+        {
+            m_WheelMeshLocalRotations = new Quaternion[4];
+            for (int i = 0; i < 4; i++)
+            {
+                m_WheelMeshLocalRotations[i] = m_WheelMeshes[i].transform.localRotation;
+            }
+            m_WheelColliders[0].attachedRigidbody.centerOfMass = m_CentreOfMassOffset;
 
-            **m_MaxHandbrakeTorque = float.MaxValue;**
+            m_MaxHandbrakeTorque = float.MaxValue;
 
-            **m_Rigidbody = GetComponent<Rigidbody>();**
-            **m_CurrentTorque = m_FullTorqueOverAllWheels - (m_TractionControl*m_FullTorqueOverAllWheels);**
-        **}**
+            m_Rigidbody = GetComponent<Rigidbody>();
+            m_CurrentTorque = m_FullTorqueOverAllWheels - (m_TractionControl*m_FullTorqueOverAllWheels);
+        }
 
 
-      **  private void GearChanging()**
-        **{**
-            **float f = Mathf.Abs(CurrentSpeed/MaxSpeed);**
-            **float upgearlimit = (1/(float) NoOfGears)*(m_GearNum + 1);**
-            **float downgearlimit = (1/(float) NoOfGears)*m_GearNum;**
+        private void GearChanging()
+        {
+            float f = Mathf.Abs(CurrentSpeed/MaxSpeed);
+            float upgearlimit = (1/(float) NoOfGears)*(m_GearNum + 1);
+            float downgearlimit = (1/(float) NoOfGears)*m_GearNum;
 
-            **if (m_GearNum > 0 && f < downgearlimit)**
-            **{**
-                **m_GearNum--;**
-            **}**
+            if (m_GearNum > 0 && f < downgearlimit)
+            {
+                m_GearNum--;
+            }
 
-            **if (f > upgearlimit && (m_GearNum < (NoOfGears - 1)))**
-            **{**
-                **m_GearNum++;**
-            **}**
-        **}**
+            if (f > upgearlimit && (m_GearNum < (NoOfGears - 1)))
+            {
+                m_GearNum++;
+            }
+        }
 
 
         // simple function to add a curved bias towards 1 for a value in the 0-1 range
@@ -172,66 +172,66 @@ namespace UnityStandardAssets.Vehicles.Car
         }
 
 
- **       private void CapSpeed()**
-        **{**
-            **float speed = m_Rigidbody.velocity.magnitude;**
-            **switch (m_SpeedType)**
-            **{**
-                **case SpeedType.MPH:**
+        private void CapSpeed()
+        {
+            float speed = m_Rigidbody.velocity.magnitude;
+            switch (m_SpeedType)
+            {
+                case SpeedType.MPH:
 
-                    **speed *= 2.23693629f;**
-                    **if (speed > m_Topspeed)**
-                        **m_Rigidbody.velocity = (m_Topspeed/2.23693629f) * m_Rigidbody.velocity.normalized;**
-                    **break;**
+                    speed *= 2.23693629f;
+                    if (speed > m_Topspeed)
+                        m_Rigidbody.velocity = (m_Topspeed/2.23693629f) * m_Rigidbody.velocity.normalized;
+                    break;
 
-                **case SpeedType.KPH:**
-                    **speed *= 3.6f;**
-                    **if (speed > m_Topspeed)**
-                        **m_Rigidbody.velocity = (m_Topspeed/3.6f) * m_Rigidbody.velocity.normalized;**
-                    **break;**
-            **}**
-        **}**
+                case SpeedType.KPH:
+                    speed *= 3.6f;
+                    if (speed > m_Topspeed)
+                        m_Rigidbody.velocity = (m_Topspeed/3.6f) * m_Rigidbody.velocity.normalized;
+                    break;
+            }
+        }
 
 
-        **private void ApplyDrive(float accel, float footbrake)**
-        **{**
+        private void ApplyDrive(float accel, float footbrake)
+        {
 
-            **float thrustTorque;**
-            **switch (m_CarDriveType)**
-            **{**
-                **case CarDriveType.FourWheelDrive:**
-                    **thrustTorque = accel * (m_CurrentTorque / 4f);**
-                    **for (int i = 0; i < 4; i++)**
-                    **{**
-                        **m_WheelColliders[i].motorTorque = thrustTorque;**
-                    **}**
-                    **break;**
+            float thrustTorque;
+            switch (m_CarDriveType)
+            {
+                case CarDriveType.FourWheelDrive:
+                    thrustTorque = accel * (m_CurrentTorque / 4f);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        m_WheelColliders[i].motorTorque = thrustTorque;
+                    }
+                    break;
 
-                **case CarDriveType.FrontWheelDrive:**
-                    **thrustTorque = accel * (m_CurrentTorque / 2f);**
-                    **m_WheelColliders[0].motorTorque = m_WheelColliders[1].motorTorque = thrustTorque;**
-                    **break;**
+                case CarDriveType.FrontWheelDrive:
+                    thrustTorque = accel * (m_CurrentTorque / 2f);
+                    m_WheelColliders[0].motorTorque = m_WheelColliders[1].motorTorque = thrustTorque;
+                    break;
 
-                **case CarDriveType.RearWheelDrive:**
-                    **thrustTorque = accel * (m_CurrentTorque / 2f);**
-                    **m_WheelColliders[2].motorTorque = m_WheelColliders[3].motorTorque = thrustTorque;**
-                    **break;**
+                case CarDriveType.RearWheelDrive:
+                    thrustTorque = accel * (m_CurrentTorque / 2f);
+                    m_WheelColliders[2].motorTorque = m_WheelColliders[3].motorTorque = thrustTorque;
+                    break;
 
-            **}**
+            }
 
-            **for (int i = 0; i < 4; i++)**
-            **{**
-                **if (CurrentSpeed > 5 && Vector3.Angle(transform.forward, m_Rigidbody.velocity) < 50f)**
-                **{**
-                    **m_WheelColliders[i].brakeTorque = m_BrakeTorque*footbrake;**
-                **}**
-                **else if (footbrake > 0)**
-                **{**
-                    **m_WheelColliders[i].brakeTorque = 0f;**
-                    **m_WheelColliders[i].motorTorque = -m_ReverseTorque*footbrake;**
-                **}**
-            **}**
-        **}**
+            for (int i = 0; i < 4; i++)
+            {
+                if (CurrentSpeed > 5 && Vector3.Angle(transform.forward, m_Rigidbody.velocity) < 50f)
+                {
+                    m_WheelColliders[i].brakeTorque = m_BrakeTorque*footbrake;
+                }
+                else if (footbrake > 0)
+                {
+                    m_WheelColliders[i].brakeTorque = 0f;
+                    m_WheelColliders[i].motorTorque = -m_ReverseTorque*footbrake;
+                }
+            }
+        }
 
 
         private void SteerHelper()
@@ -365,4 +365,3 @@ namespace UnityStandardAssets.Vehicles.Car
         }
     }
 }
-
